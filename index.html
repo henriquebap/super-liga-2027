@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Super Liga 2027: datas das corridas</title>
+<meta property="og:title" content="Super Liga 2027: datas das corridas">
+<meta property="og:description" content="Coloque as 10 etapas no seu calendário.">
+<style>
+:root{--bg:#f4f4f2;--fg:#161616;--mut:#5c5c5c;--line:#d6d6d2;--red:#c8102e}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--fg:#f2f2f0;--mut:#a8a8a4;--line:#343434}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:2.5rem 1.25rem}
+h1{font-size:2rem;line-height:1.15;margin:0 0 .5rem}
+h2{font-size:1.15rem;margin:2.5rem 0 .5rem}
+p{margin:.5rem 0}
+.mut{color:var(--mut);font-size:.95rem}
+.btn{display:block;margin:1.25rem 0 .4rem;padding:.9rem 1rem;border:2px solid var(--red);border-radius:.5rem;background:var(--red);color:#fff;font-weight:600;text-align:center;text-decoration:none}
+.btn.alt{background:transparent;color:var(--fg)}
+.btn:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:1rem;justify-content:space-between;padding:.65rem 0;border-top:1px solid var(--line)}
+li span:last-child{color:var(--mut);text-align:right}
+</style>
+</head>
+<body>
+<main>
+<h1>Super Liga 2027</h1>
+<p>Coloque as 10 etapas no seu calendário. Quando os autódromos forem divulgados, ele se atualiza sozinho.</p>
+
+<a class="btn" href="webcal://henriquebap.github.io/super-liga-2027/super-liga-2027.ics">iPhone, iPad ou Mac</a>
+<p class="mut">Toque e confirme em “Assinar”.</p>
+
+<a class="btn" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fhenriquebap.github.io%2Fsuper-liga-2027%2Fsuper-liga-2027.ics">Google Agenda</a>
+<p class="mut">Abra no computador e confirme em “Adicionar”. Depois aparece também no celular Android.</p>
+
+<a class="btn alt" href="super-liga-2027.ics" download>Só baixar o arquivo</a>
+<p class="mut">Funciona em outros calendários, mas não se atualiza depois.</p>
+
+<h2>Datas</h2>
+<ul id="datas"><li>Carregando…</li></ul>
+<p class="mut">Página feita pela família, não é o site oficial da Super Liga. As datas podem mudar.</p>
+</main>
+<script>
+const lista = document.getElementById("datas");
+const dia = s => new Date(+s.slice(0, 4), s.slice(4, 6) - 1, +s.slice(6, 8));
+fetch("super-liga-2027.ics").then(r => { if (!r.ok) throw r.status; return r.text(); }).then(t => {
+  lista.replaceChildren(...t.split("BEGIN:VEVENT").slice(1).map(e => {
+    const v = k => (e.match(new RegExp("^" + k + "[^:]*:(.*?)\\r?$", "m")) || [])[1] || "";
+    const a = dia(v("DTSTART")), b = dia(v("DTEND"));
+    b.setDate(b.getDate() - 1); // no .ics, DTEND é o dia seguinte ao último
+    const li = document.createElement("li"), q = document.createElement("span"), n = document.createElement("span");
+    q.textContent = `${a.getDate()} ${b - a > 1.5 * 864e5 ? "a" : "e"} ${b.getDate()} de ${a.toLocaleDateString("pt-BR", { month: "long" })}`;
+    n.textContent = v("SUMMARY").split(": ").pop();
+    li.append(q, n);
+    return li;
+  }));
+}).catch(() => { lista.textContent = "Não deu para carregar a lista. Os botões acima continuam funcionando."; });
+</script>
+</body>
+</html>
